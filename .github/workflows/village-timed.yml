@@ -1,0 +1,70 @@
+# Village video re-timed to a recorded voice (timing only; sound is added off GitHub). Result: branch previews-village-timed.
+name: Village timed video
+on:
+  push:
+    branches: [village-test]
+    paths: ["pipeline/reels/village_timing.*", ".github/workflows/village-timed.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  REELS: ${{ github.workspace }}/pipeline/reels
+  PKGS: bpy==5.3.1 opencv-python-headless numpy pillow soundfile
+  LIBS: ffmpeg fonts-freefont-ttf libfribidi0 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libegl1
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: sudo apt-get update && sudo apt-get install -y $LIBS && pip install $PKGS
+      - name: Make timing cache
+        run: mkdir work && cd work && python "$REELS/village_timing.py"
+      - uses: actions/upload-artifact@v4
+        with: {name: voice, path: "work/cache2.pkl\nwork/a2.wav", retention-days: 3}
+  render:
+    needs: voice
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: sudo apt-get update && sudo apt-get install -y $LIBS && pip install $PKGS
+      - uses: actions/download-artifact@v4
+        with: {name: voice, path: work}
+      - name: Render frames with Blender
+        run: cd work && python "$REELS/baarish_village3d.py" render ${{ matrix.part }} 20 > render.log 2>&1 || { tail -50 render.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with: {name: "frames-${{ matrix.part }}", path: work/f2/, retention-days: 3}
+  join:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: sudo apt-get update && sudo apt-get install -y $LIBS && pip install $PKGS
+      - uses: actions/download-artifact@v4
+        with: {name: voice, path: work}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "frames-*", path: work/f2, merge-multiple: true}
+      - name: Add rain and captions
+        run: |
+          sed -i 's/^                y=930$/                y=150 if a==C["SC"]["safe"] else 930/' pipeline/reels/baarish_boy3d.py
+          grep -q "y=150 if" pipeline/reels/baarish_boy3d.py
+          cd work && python "$REELS/baarish_boy3d.py" mux && ls -lh baarish_boy_3d.mp4
+      - name: Save preview copy
+        run: |
+          mkdir /tmp/p && cp work/baarish_boy_3d.mp4 /tmp/p/village_boy_3d.mp4 && cd /tmp/p
+          git init -q -b previews-village-timed
+          git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
+          git add . && git commit -q -m "3D boy in the village (${GITHUB_SHA::7})"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" previews-village-timed
