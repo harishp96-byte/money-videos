@@ -1,0 +1,27 @@
+name: Tamil lines
+on:
+  push:
+    branches: [village-test]
+    paths: ["pipeline/tamil/**", ".github/workflows/tamil-voice.yml"]
+permissions:
+  contents: write
+jobs:
+  say:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install piper-tts
+      - name: Speak
+        run: |
+          for f in ta_IN-rasa_male-medium.onnx ta_IN-rasa_male-medium.onnx.json; do
+            curl -sSfLO https://huggingface.co/tinisoft/piper-ta_IN-rasa_male-medium/resolve/main/$f; done
+          mkdir out && python pipeline/tamil/say.py && ls -l out
+      - name: Save preview copy
+        run: |
+          cd out && git init -q -b previews-tamil-voice
+          git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
+          git add . && git commit -q -m "Tamil lines"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" previews-tamil-voice
