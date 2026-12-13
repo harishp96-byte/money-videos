@@ -30,3 +30,7 @@ SOFTWARE.```
 ## 3d-animator skill
 `.claude/skills/3d-animator` is copied from github.com/studioigor/3d-animator-skill (commit 16919e1),
 MIT licence, Copyright (c) 2026 studioigor. Licence text: `.claude/skills/3d-animator/LICENSE`.
+
+## make-the-film
+
+`.claude/skills/make-the-film` is from https://github.com/JamesDimachkie/make-the-film (commit 04f6df4), Apache-2.0. Licence text is in that folder.
