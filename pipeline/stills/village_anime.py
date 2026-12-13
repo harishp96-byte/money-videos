@@ -86,6 +86,7 @@ def house(x,y,side,wall,wall2,w=3.6,d=3.4,h=2.7):
     for k in range(3):                                          # clay pots
         py=(-d/2+.45)+k*.04
         r=.2-.035*k; ball(g,(fx+f*.42,py,.36+r*.9+[0,.33,.59][k]),(r,r,r*.9),CLAY)
+    g.rotation_euler.z=side*.3
     ink(before); return g
 
 def sign(parent,loc,text,width,f):
@@ -106,11 +107,11 @@ def sign(parent,loc,text,width,f):
 
 def shop(x,y):
     "kirana shop on the right, shutter being pulled down"
-    before=now(); g=empty((x,y,0))
+    before=now(); g=empty((x,y,0)); g.rotation_euler.z=.6
     pm=painted((226,190,118),(196,152,96),1.8)
     box(g,(0,0,.15),(3.0,3.2,.3),STONE); box(g,(.15,0,1.7),(2.6,3.0,2.8),pm); box(g,(.15,0,3.2),(2.85,3.25,.2),STONE)
     fx=-1.16
-    box(g,(fx-.02,0,1.3),(.04,2.2,2.0),GLOW)                     # lit inside
+    box(g,(fx-.02,0,1.3),(.04,2.2,2.0),mat((255,180,95),.6,emit=1.1))                     # lit inside
     for z in (.75,1.25):
         box(g,(fx-.08,0,z),(.16,2.1,.04),WOOD,bevel=.005)
         for k in range(13):
@@ -155,7 +156,7 @@ def person(x,y,face,cloth,low,kind,phase,s=1.0,run=True):
     ball(r,head+V((0,-.16,-.08)),(.035,.012,.018),MOUTH)
     if kind=='woman':                                            # saree skirt, pallu, bun
         tube(r,hip+V((0,-.03,.06)),hip+V((0,.02,-.52)),.19,.3,cm,False); ball(r,head+V((0,.2,.0)),(.1,.1,.1),HAIR)
-        mesh([head+V((-.3,-.08,.3)),head+V((.3,-.08,.3)),head+V((.26,.5,.02)),ch+V((0,.55,-.15)),head+V((-.26,.5,.02))],[(0,1,2,3,4)],mat(low,.7),r)
+        ball(r,head+V((0,.07,.1)),(.24,.24,.15),mat(low,.7)); tube(r,head+V((0,.17,.06)),ch+V((0,.3,-.1)),.19,.12,mat(low,.7),False)
     if kind=='man':
         mesh([head+V((-.36,-.2,.3)),head+V((.36,-.2,.3)),head+V((.34,.32,.2)),head+V((-.34,.32,.2))],[(0,1,2,3)],mat((150,120,80),.9),r)
     ink(before)
@@ -172,10 +173,10 @@ for _ in range(420):
     ball(None,(rg.uniform(-2.3,2.3),rg.uniform(-3.5,7),.012),(rg.uniform(.015,.06),)*2+(.018,),peb[int(rg.integers(3))])
 
 # ---- buildings ----
-house(-4.6,3.4,-1,(228,158,92),(198,124,78))
+house(-4.3,3.6,-1,(228,158,92),(198,124,78))
 house(-4.7,8.0,-1,(92,160,160),(66,128,138),h=3.0)
 house(-4.5,12.8,-1,(214,120,110),(180,92,96))
-shop(3.7,3.6)
+shop(2.75,4.3)
 house(4.8,8.3,1,(226,205,160),(198,172,132),h=2.9)
 house(4.6,13.2,1,(120,150,200),(94,120,170))
 house(-5.6,18,-1,(216,190,130),(186,160,110)); house(5.4,19,1,(205,130,90),(172,104,78))
@@ -184,7 +185,7 @@ house(-5.6,18,-1,(216,190,130),(186,160,110)); house(5.4,19,1,(205,130,90),(172,
 person(-1.15,3.1,.55,(200,60,120),(250,170,60),'woman',.9)
 person(.95,5.6,-.5,(235,235,225),(90,100,130),'man',2.2)
 person(-.55,8.2,.35,(70,130,90),(50,60,90),'child',.4,.72)
-person(2.05,3.55,math.pi/2,(225,225,235),(60,70,100),'keeper',0,1.0,False)
+person(1.25,3.75,2.17,(225,225,235),(60,70,100),'keeper',0,1.0,False)
 
 # ---- trees ----
 def leaves(centres,cols,n,size,parent=None):
@@ -263,35 +264,45 @@ light('AREA',90,(1,.83,.66),(1.4,-3.6,2.6),(math.radians(72),0,math.radians(22))
 light('AREA',260,(.45,.6,1),(0,9,7),(0,0,0),7)                               # blue sky bounce
 for y_ in (3.4,8,12.8):
     light('AREA',28,(1,.62,.3),(-2.55,y_,1.9),(0,math.radians(-90),0),1.0)
-light('AREA',45,(1,.66,.34),(2.3,3.6,1.8),(0,math.radians(90),0),1.4)
+light('AREA',18,(1,.66,.34),(1.0,3.0,2.2),(math.radians(70),0,math.radians(-30)),1.2)
 
-root.location=(.12,-.35,0); root.rotation_euler.z=-.12
+root.location=(-.42,-.45,0); root.rotation_euler.z=-.12
+before=now()
+for _ in range(110):
+    th=rg.uniform(0,2*math.pi); ph=rg.uniform(0,1.05)
+    n=V((math.sin(ph)*math.cos(th),math.sin(ph)*math.sin(th),math.cos(ph)))
+    p0=V((.47*n.x,.07+.44*n.y,.16+.4*n.z))
+    if p0.y<-.2 and p0.z<.36: continue
+    tip=p0+n*.1+V((rg.uniform(.04,.16),-.07,-.02))
+    tube(head,p0,tip,.06,.004,HAIR,False)
+ink(before)
 ARM[1][0].rotation_euler=(-.5,-.55,0); ARM[1][1].rotation_euler=(-1.75,0,0)   # hand raised: "look, rain!"
 ARM[0][0].rotation_euler=(0,.14,0)
 head.rotation_euler=(-.04,.1,.06); smile.scale=(0,0,0); mouth.scale=(1,1,.8)
 cam=bpy.data.cameras.new('c'); co=link('c',cam); S.camera=co
-cam.lens=38; co.location=(.05,-5.3,2.05)
-co.rotation_euler=(V((0,3,1.78))-co.location).to_track_quat('-Z','Y').to_euler()
-cam.dof.use_dof=True; cam.dof.aperture_fstop=1.4; cam.dof.focus_distance=4.75
+cam.lens=31; co.location=(.05,-6.1,2.25)
+co.rotation_euler=(V((0,3,1.75))-co.location).to_track_quat('-Z','Y').to_euler()
+cam.dof.use_dof=True; cam.dof.aperture_fstop=1.4; cam.dof.focus_distance=5.7
 S.render.engine='CYCLES'; S.cycles.samples=96; S.cycles.use_denoising=True; S.cycles.max_bounces=5
 S.render.resolution_x,S.render.resolution_y=1080,1920; S.view_settings.view_transform='Standard'
-S.render.use_freestyle=True; S.render.line_thickness=1.3
+S.render.use_freestyle=True; S.render.line_thickness=2.4
 fs=S.view_layers[0].freestyle_settings
 ls=fs.linesets[0] if len(fs.linesets) else fs.linesets.new('ink')
 ls.select_by_collection=True; ls.collection=INK
 ls.select_crease=False; ls.select_silhouette=True; ls.select_border=False; ls.select_contour=True
 if ls.linestyle is None: ls.linestyle=bpy.data.linestyles.new('l')
-ls.linestyle.color=(.035,.015,.02); ls.linestyle.alpha=.75
+ls.linestyle.color=(.035,.015,.02); ls.linestyle.alpha=.95
 print('objects',len(S.collection.objects),flush=True)
 if 'build' in sys.argv: sys.exit(0)
 S.render.filepath=OUT; bpy.ops.render.render(write_still=True)
 
 # ---- finish: glow, rain, splashes, warm-cool grade ----
 im=cv2.imread(OUT); H,W=im.shape[:2]
+im=cv2.addWeighted(cv2.edgePreservingFilter(im,flags=1,sigma_s=9,sigma_r=.3),.8,im,.2,0)
 sm_=cv2.resize(im,(W//4,H//4),interpolation=cv2.INTER_AREA)
 hi=cv2.subtract(sm_,(150,150,150,0))
 glow=cv2.resize(cv2.GaussianBlur(hi,(0,0),9),(W,H)); im=cv2.addWeighted(im,1,glow,1.1,0)
-for n,l,t,a in [(1500,26,1,.22),(520,60,1,.34),(90,130,3,.22)]:
+for n,l,t,a in [(1100,24,1,.2),(330,56,1,.28),(55,120,3,.18)]:
     lay=np.zeros_like(im)
     for _ in range(n):
         x=int(rg.uniform(-40,W)); y=int(rg.uniform(-40,H))
