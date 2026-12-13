@@ -15,7 +15,15 @@ FPS=12; N=int(DUR*FPS)
 path=os.path.join(HERE,'..','stills','village_anime.py')
 g={'__file__':path,'__name__':'village'}
 sys.argv=['v',os.path.abspath('village.png'),'plate','build']
-try: exec(compile(open(path).read(),path,'exec'),g)
+vsrc=open(path,encoding='utf-8').read()
+import json
+_t=os.path.join(HERE,'village_timing.json')
+sign_text=json.load(open(_t,encoding='utf-8')).get('SIGN') if os.path.exists(_t) else None
+if sign_text:  # shop board in another language, drawn a little smaller so it fits
+    old_sign,old_size='राम किराना स्टोर',"FreeSerifBold.ttf',120)"
+    assert old_sign in vsrc and old_size in vsrc
+    vsrc=vsrc.replace(old_sign,sign_text).replace(old_size,"FreeSerifBold.ttf',92)")
+try: exec(compile(vsrc,path,'exec'),g)
 except SystemExit: pass
 S=g['S']
 def under(o,top):

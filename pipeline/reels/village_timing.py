@@ -19,5 +19,5 @@ def block(rows):
 texts=[]
 for sc,en,hi,rom in LINES:
     texts.append([(en,40,(255,255,255,255))]); texts.append([(hi,44,(255,224,80,255)),(rom,28,(255,255,255,255))])
-pickle.dump(dict(DUR=T['DUR'],STRIKES=T['STRIKES'],LV=T['LV'],SC=T['SC'],CAP=[(a,b,block(r)) for (a,b),r in zip(T['CAPT'],texts)]),open('cache2.pkl','wb'))
+pickle.dump(dict(DUR=T['DUR'],STRIKES=T['STRIKES'],LV=T['LV'],SC=T['SC'],CAP=[(a,b,[] if T.get('NOCAP') else block(r)) for (a,b),r in zip(T['CAPT'],texts)]),open('cache2.pkl','wb'))
 sf.write('a2.wav',np.zeros(int(T['DUR']*24000)),24000)
