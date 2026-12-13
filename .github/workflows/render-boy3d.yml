@@ -1,0 +1,76 @@
+# 3D talking-boy reel: voice, then Blender frames on 12 parallel machines, then one MP4.
+# Run: push a change to this branch/script, or Actions -> "3D boy reel" -> Run workflow.
+name: 3D boy reel
+on:
+  push:
+    branches: [render-boy3d]
+    paths: ["pipeline/reels/baarish_boy3d.py", ".github/workflows/render-boy3d.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  SCRIPT: ${{ github.workspace }}/pipeline/reels/baarish_boy3d.py
+  PKGS: bpy==5.3.1 kokoro-onnx==0.6.1 opencv-python-headless numpy pillow soundfile
+  LIBS: ffmpeg fonts-freefont-ttf libfribidi0 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libegl1
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: sudo apt-get update && sudo apt-get install -y $LIBS && pip install $PKGS
+      - name: Make voice and sound
+        run: |
+          mkdir work && cd work
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do
+            curl -sSfLO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done
+          python -c "from PIL import features; assert features.check('raqm'), 'no Hindi shaping'"
+          python "$SCRIPT" audio
+      - uses: actions/upload-artifact@v4
+        with: {name: voice, path: "work/cache2.pkl\nwork/a2.wav", retention-days: 2}
+  render:
+    needs: voice
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: sudo apt-get update && sudo apt-get install -y $LIBS && pip install $PKGS
+      - uses: actions/download-artifact@v4
+        with: {name: voice, path: work}
+      - name: Render frames
+        run: |
+          cd work
+          N=$(python -c "import pickle; print(int(pickle.load(open('cache2.pkl','rb'))['DUR']*12))")
+          SIZE=$(( (N + 11) / 12 )); FIRST=$(( ${{ matrix.part }} * SIZE ))
+          python "$SCRIPT" render $FIRST $(( FIRST + SIZE ))
+      - uses: actions/upload-artifact@v4
+        with: {name: "frames-${{ matrix.part }}", path: work/f2, retention-days: 2}
+  assemble:
+    needs: render
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: sudo apt-get update && sudo apt-get install -y $LIBS && pip install $PKGS
+      - uses: actions/download-artifact@v4
+        with: {name: voice, path: work}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "frames-*", path: work/f2, merge-multiple: true}
+      - run: cd work && python "$SCRIPT" mux && ls -lh baarish_boy_3d.mp4
+      - uses: actions/upload-artifact@v4
+        with: {name: baarish-boy-3d, path: work/baarish_boy_3d.mp4, retention-days: 14}
+      - name: Save preview copy
+        run: |
+          mkdir /tmp/p && cp work/baarish_boy_3d.mp4 /tmp/p/ && cd /tmp/p
+          git init -q -b previews-3d
+          git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
+          git add . && git commit -q -m "3D boy reel (${GITHUB_SHA::7})"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" previews-3d
