@@ -51,7 +51,7 @@ def build_audio():
     pickle.dump(dict(DUR=DUR,STRIKES=STR,LV=lv,CAP=caps,SC=SC),open('cache2.pkl','wb'))
     print('duration',round(DUR,1))
 def mux():
-    src=open(BASE).read(); g={'__file__':BASE,'__name__':'base'}; exec(src[:src.index('# (scene, language')],g)
+    src=open(BASE).read(); g={'__file__':BASE,'__name__':'base'}; exec(src[:src.index('# ---------- boy voice')],g)
     put,rain=g['put'],g['draw_rain']; far,near=g['LAYERS_FAR'],g['LAYERS_NEAR']
     p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s','720x1280','-r',str(FPS),'-i','-','-i','a2.wav',
       '-c:v','libx264','-preset','medium','-crf','21','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',
