@@ -1,0 +1,29 @@
+# One style picture, rendered on GitHub. Result: branch previews-anime.
+name: Village style picture
+on:
+  push:
+    branches: [anime-village]
+    paths: ["pipeline/stills/village_anime.py", ".github/workflows/still-village.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  still:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: sudo apt-get update && sudo apt-get install -y fonts-freefont-ttf libfribidi0 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libegl1 && pip install bpy==5.3.1 opencv-python-headless numpy pillow
+      - name: Render
+        run: |
+          python -c "from PIL import features; assert features.check('raqm'), 'no Hindi shaping'"
+          mkdir work && python pipeline/stills/village_anime.py work/village_anime.png
+      - name: Save preview copy
+        run: |
+          mkdir /tmp/p && cp work/village_anime.png /tmp/p/ && cd /tmp/p
+          git init -q -b previews-anime
+          git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
+          git add . && git commit -q -m "Village style picture (${GITHUB_SHA::7})"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" previews-anime
