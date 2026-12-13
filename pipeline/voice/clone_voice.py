@@ -12,7 +12,7 @@ import soundfile as sf, torch, torchaudio
 
 p = argparse.ArgumentParser()
 p.add_argument('--ref', required=True); p.add_argument('--out', required=True)
-p.add_argument('--knn', default='knn-vc'); p.add_argument('--ckpt', default='.')
+p.add_argument('--knn', default='knn-vc'); p.add_argument('--ckpt', default='.'); p.add_argument('--topk', type=int, default=4)
 p.add_argument('lines', nargs='+')
 a = p.parse_args()
 sys.path.insert(0, a.knn)
@@ -35,6 +35,6 @@ knn = KNeighborsVC(w, g, h, 'cpu')
 voice = knn.get_matching_set([a.ref])
 os.makedirs(a.out, exist_ok=True)
 for f in a.lines:
-    y = knn.match(knn.get_features(f), voice, topk=4).cpu().numpy()
+    y = knn.match(knn.get_features(f), voice, topk=a.topk).cpu().numpy()
     sf.write(os.path.join(a.out, os.path.basename(f)), y, 16000)
     print(f, round(len(y) / 16000, 2), flush=True)
