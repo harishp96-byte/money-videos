@@ -1,0 +1,34 @@
+# Re-joins the saved frames of run 49106226614 with the "go inside" caption moved lower (below the face).
+name: Village caption fix
+on:
+  push:
+    branches: [village-test]
+    paths: [".github/workflows/village-caption-fix.yml"]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  join:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-freefont-ttf libfribidi0 && pip install opencv-python-headless numpy pillow soundfile
+      - uses: actions/download-artifact@v4
+        with: {name: voice, path: work, run-id: 49106226614, github-token: "${{ github.token }}"}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "frames-*", path: work/f2, merge-multiple: true, run-id: 49106226614, github-token: "${{ github.token }}"}
+      - name: Join with the caption moved
+        run: |
+          sed -i 's/^                y=930$/                y=1100 if a==C["SC"]["safe"] else 930/' pipeline/reels/baarish_boy3d.py
+          grep -q 'y=1100' pipeline/reels/baarish_boy3d.py
+          cd work && python ../pipeline/reels/baarish_boy3d.py mux
+      - name: Save preview copy
+        run: |
+          mkdir /tmp/p && cp work/baarish_boy_3d.mp4 /tmp/p/village_boy_3d.mp4 && cd /tmp/p
+          git init -q -b previews-village-fix
+          git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
+          git add . && git commit -q -m "Caption moved (${GITHUB_SHA::7})"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" previews-village-fix
