@@ -26,3 +26,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.```
+
+## 3d-animator skill
+`.claude/skills/3d-animator` is copied from github.com/studioigor/3d-animator-skill (commit 16919e1),
+MIT licence, Copyright (c) 2026 studioigor. Licence text: `.claude/skills/3d-animator/LICENSE`.
