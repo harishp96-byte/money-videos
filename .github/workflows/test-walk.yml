@@ -1,0 +1,31 @@
+# 10 s walking-boy test. Result: branch previews-walk.
+name: Walking boy test
+on:
+  push:
+    branches: [anime-village]
+    paths: ["pipeline/stills/green_test.py", ".github/workflows/test-walk.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-freefont-ttf libfribidi0 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libegl1 && pip install bpy==5.3.1 opencv-python-headless numpy pillow
+      - name: Render street and video
+        run: |
+          mkdir work && cd work
+          python ../pipeline/stills/village_anime.py plate.png plate
+          python ../pipeline/stills/green_test.py plate.png boy_walk_test.mp4
+          ls -lh boy_walk_test.mp4
+      - name: Save preview copy
+        run: |
+          mkdir /tmp/p && cp work/boy_walk_test.mp4 /tmp/p/ && cd /tmp/p
+          git init -q -b previews-walk
+          git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
+          git add . && git commit -q -m "Walking boy test (${GITHUB_SHA::7})"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" previews-walk

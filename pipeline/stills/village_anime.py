@@ -182,9 +182,11 @@ house(4.6,13.2,1,(120,150,200),(94,120,170))
 house(-5.6,18,-1,(216,190,130),(186,160,110)); house(5.4,19,1,(205,130,90),(172,104,78))
 
 # ---- people running for shelter ----
-person(-1.15,3.1,.55,(200,60,120),(250,170,60),'woman',.9)
-person(.95,5.6,-.5,(235,235,225),(90,100,130),'man',2.2)
-person(-.55,8.2,.35,(70,130,90),(50,60,90),'child',.4,.72)
+PLATE='plate' in sys.argv              # empty street for video: no boy, no frozen runners
+if not PLATE:
+    person(-1.15,3.1,.55,(200,60,120),(250,170,60),'woman',.9)
+    person(.95,5.6,-.5,(235,235,225),(90,100,130),'man',2.2)
+    person(-.55,8.2,.35,(70,130,90),(50,60,90),'child',.4,.72)
 person(1.25,3.75,2.17,(225,225,235),(60,70,100),'keeper',0,1.0,False)
 
 # ---- trees ----
@@ -295,13 +297,14 @@ ls.linestyle.color=(.035,.015,.02); ls.linestyle.alpha=.95
 print('objects',len(S.collection.objects),flush=True)
 if 'build' in sys.argv: sys.exit(0)
 SHEET='sheet' in sys.argv              # swap the 3D boy for the exact character-sheet art
-if SHEET:
+if SHEET or PLATE:
     for o in S.collection.objects:
         q=o
         while q:
             if q==root: o.hide_render=True; break
             q=q.parent
 S.render.filepath=OUT; bpy.ops.render.render(write_still=True)
+if PLATE: os.remove(OUT+'.sign.png'); sys.exit(0)
 
 # ---- finish: glow, rain, splashes, warm-cool grade ----
 im=cv2.imread(OUT); H,W=im.shape[:2]
