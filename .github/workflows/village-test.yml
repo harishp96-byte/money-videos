@@ -1,0 +1,73 @@
+# 30 s "Aarav's Calm Village" test. Result: branch previews-village.
+name: Village 30s test
+on:
+  push:
+    branches: [village-test]
+    paths: ["pipeline/reels/village_test.py", ".github/workflows/village-test.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  SCRIPT: ${{ github.workspace }}/pipeline/reels/village_test.py
+  PKGS: bpy==5.3.1 opencv-python-headless numpy pillow soundfile
+  LIBS: ffmpeg fonts-freefont-ttf libfribidi0 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libegl1
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: sudo apt-get update && sudo apt-get install -y $LIBS && pip install $PKGS kokoro-onnx==0.6.1
+      - name: Make voice and rain sound
+        run: |
+          mkdir work && cd work
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do
+            curl -sSfLO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done
+          python "$SCRIPT" audio
+      - uses: actions/upload-artifact@v4
+        with: {name: sound, path: "work/mix.wav\nwork/voice.npy", retention-days: 3}
+  render:
+    needs: voice
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: sudo apt-get update && sudo apt-get install -y $LIBS && pip install $PKGS
+      - uses: actions/download-artifact@v4
+        with: {name: sound, path: work}
+      - name: Render frames with Blender
+        run: cd work && python "$SCRIPT" render ${{ matrix.part }} 20 > render.log 2>&1 || { tail -50 render.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with: {name: "frames-${{ matrix.part }}", path: work/frames/, retention-days: 3}
+  join:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: sudo apt-get update && sudo apt-get install -y $LIBS && pip install opencv-python-headless numpy pillow
+      - uses: actions/download-artifact@v4
+        with: {name: sound, path: work}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "frames-*", path: work/frames, merge-multiple: true}
+      - name: Add rain, captions and sound
+        run: cd work && python "$SCRIPT" finish frames village_30s.mp4 && ls -lh village_30s.mp4
+      - uses: actions/upload-artifact@v4
+        with: {name: village-30s, path: work/village_30s.mp4}
+      - name: Save preview copy
+        run: |
+          mkdir /tmp/p && cp work/village_30s.mp4 /tmp/p/ && cd /tmp/p
+          git init -q -b previews-village
+          git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
+          git add . && git commit -q -m "Village 30s test (${GITHUB_SHA::7})"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" previews-village
