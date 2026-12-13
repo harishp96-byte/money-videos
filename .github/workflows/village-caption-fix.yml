@@ -22,8 +22,8 @@ jobs:
         with: {pattern: "frames-*", path: work/f2, merge-multiple: true, run-id: 49106226614, github-token: "${{ github.token }}"}
       - name: Join with the caption moved
         run: |
-          sed -i 's/^                y=930$/                y=1100 if a==C["SC"]["safe"] else 930/' pipeline/reels/baarish_boy3d.py
-          grep -q 'y=1100' pipeline/reels/baarish_boy3d.py
+          sed -i 's/^                y=930$/                y=150 if a==C["SC"]["safe"] else 930/' pipeline/reels/baarish_boy3d.py
+          grep -q "y=150 if" pipeline/reels/baarish_boy3d.py
           cd work && python ../pipeline/reels/baarish_boy3d.py mux
       - name: Save preview copy
         run: |
