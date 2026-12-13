@@ -294,11 +294,39 @@ if ls.linestyle is None: ls.linestyle=bpy.data.linestyles.new('l')
 ls.linestyle.color=(.035,.015,.02); ls.linestyle.alpha=.95
 print('objects',len(S.collection.objects),flush=True)
 if 'build' in sys.argv: sys.exit(0)
+SHEET='sheet' in sys.argv              # swap the 3D boy for the exact character-sheet art
+if SHEET:
+    for o in S.collection.objects:
+        q=o
+        while q:
+            if q==root: o.hide_render=True; break
+            q=q.parent
 S.render.filepath=OUT; bpy.ops.render.render(write_still=True)
 
 # ---- finish: glow, rain, splashes, warm-cool grade ----
 im=cv2.imread(OUT); H,W=im.shape[:2]
 im=cv2.addWeighted(cv2.edgePreservingFilter(im,flags=1,sigma_s=9,sigma_r=.3),.8,im,.2,0)
+if SHEET:
+    from bpy_extras.object_utils import world_to_camera_view as w2c
+    bpy.context.view_layer.update()
+    a=w2c(S,co,V((-.42,-.45,-.07))); b=w2c(S,co,V((-.42,-.45,2.32)))
+    fx_,fy=int(a.x*W),int((1-a.y)*H); hpx=int((b.y-a.y)*H)
+    sp=cv2.imread(os.path.join(HERE,'..','..','assets','characters','sprites','stand.png'),cv2.IMREAD_UNCHANGED)
+    k=hpx/sp.shape[0]; sp=cv2.resize(sp,(int(sp.shape[1]*k),hpx),interpolation=cv2.INTER_LANCZOS4)
+    def over(img,x0,y0,rgb,al):
+        x1,y1=max(x0,0),max(y0,0); x2,y2=min(x0+rgb.shape[1],W),min(y0+rgb.shape[0],H)
+        al=al[y1-y0:y2-y0,x1-x0:x2-x0,None]; r=img[y1:y2,x1:x2]
+        img[y1:y2,x1:x2]=(r*(1-al)+rgb[y1-y0:y2-y0,x1-x0:x2-x0]*al+.5).astype(np.uint8)
+    al=sp[:,:,3].astype(np.float32)/255; col=sp[:,:,:3].astype(np.float32)
+    w_=sp.shape[1]; x0=fx_-w_//2
+    ref=cv2.GaussianBlur(cv2.flip(col,0),(0,0),4); ra=cv2.GaussianBlur(cv2.flip(al,0),(0,0),4)
+    ra=ra*np.linspace(.3,0,hpx,dtype=np.float32)[:,None]
+    over(im,x0,fy-8,ref,ra)                                             # reflection on the wet road
+    sh=np.zeros((90,w_+80),np.float32); cv2.ellipse(sh,(sh.shape[1]//2,45),(int(w_*.42),18),0,0,360,.6,-1,cv2.LINE_AA)
+    over(im,fx_-sh.shape[1]//2,fy-52,np.zeros(sh.shape+(3,),np.float32),cv2.GaussianBlur(sh,(0,0),9))   # contact shadow
+    lit=col*np.float32([.93,.91,.97])                                   # gentle evening tint (BGR)
+    lit+=np.linspace(-6,22,w_,dtype=np.float32)[None,:,None]*np.float32([.2,.55,1])   # warm shop light from the right
+    over(im,x0,fy-hpx,np.clip(lit,0,255),al)
 sm_=cv2.resize(im,(W//4,H//4),interpolation=cv2.INTER_AREA)
 hi=cv2.subtract(sm_,(150,150,150,0))
 glow=cv2.resize(cv2.GaussianBlur(hi,(0,0),9),(W,H)); im=cv2.addWeighted(im,1,glow,1.1,0)

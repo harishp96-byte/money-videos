@@ -19,10 +19,10 @@ jobs:
       - name: Render
         run: |
           python -c "from PIL import features; assert features.check('raqm'), 'no Hindi shaping'"
-          mkdir work && python pipeline/stills/village_anime.py work/village_anime.png
+          mkdir work && python pipeline/stills/village_anime.py work/village_sheetboy.png sheet
       - name: Save preview copy
         run: |
-          mkdir /tmp/p && cp work/village_anime.png /tmp/p/ && cd /tmp/p
+          mkdir /tmp/p && cp work/village_sheetboy.png /tmp/p/ && cd /tmp/p
           git init -q -b previews-anime
           git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
           git add . && git commit -q -m "Village style picture (${GITHUB_SHA::7})"
