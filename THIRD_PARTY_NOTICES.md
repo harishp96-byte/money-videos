@@ -34,3 +34,19 @@ MIT licence, Copyright (c) 2026 studioigor. Licence text: `.claude/skills/3d-ani
 ## make-the-film
 
 `.claude/skills/make-the-film` is from https://github.com/JamesDimachkie/make-the-film (commit 04f6df4), Apache-2.0. Licence text is in that folder.
+
+
+## Skills added 16 Dec 2026 (in .claude/skills/)
+Each folder keeps its own LICENSE file. Code only; no bundled media.
+
+| Skill folder(s) | Source | Licence |
+| --- | --- | --- |
+| ffmpeg-skill | github.com/kajisho5/ffmpeg-skill | MIT |
+| shorts | github.com/AgriciDaniel/claude-shorts | MIT |
+| ghost-editor | github.com/kurbaitaev/ghost-editor | MIT |
+| hyperframes-* | github.com/heygen-com/hyperframes (skills/ folder) | Apache-2.0 |
+| kinetic-typography | github.com/iart-ai/kinetic-typography-skills | MIT |
+| audiogram, youtube-intro-outro | github.com/iart-ai/youtube-video-skills | MIT |
+| threejs-* | github.com/CloudAI-X/threejs-skills | MIT |
+
+Not added: LPengYang/MotionClone (no licence file, needs a GPU).
