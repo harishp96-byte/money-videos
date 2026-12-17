@@ -50,3 +50,9 @@ Each folder keeps its own LICENSE file. Code only; no bundled media.
 | threejs-* | github.com/CloudAI-X/threejs-skills | MIT |
 
 Not added: LPengYang/MotionClone (no licence file, needs a GPU).
+
+
+## Skills added 17 Dec 2026 (in .claude/skills/)
+`shot-director` and `still-to-film` are copied unchanged (a LICENSE file added to each) from
+github.com/AustinZ21/cinematic-skills (commit 0e5b3fe), MIT, Copyright (c) 2026 AustinZ21.
+`village-camera` is our own short wrapper around them.
