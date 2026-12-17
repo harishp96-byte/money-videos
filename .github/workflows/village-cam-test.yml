@@ -1,0 +1,40 @@
+# Renders the 5 s village camera test. Silent. Output: a download plus the "previews-village-cam" branch.
+name: Village camera test
+on:
+  workflow_dispatch:
+  push:
+    branches: [village-cam-test]
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Tools
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install numpy
+      - name: Render
+        run: |
+          cp .claude/skills/still-to-film/assets/depthshot.js village-test/assets/
+          cd village-test
+          npx --yes hyperframes@0.9.34 telemetry disable
+          npx --yes hyperframes@0.9.34 render
+          mkdir -p ../out && cp "$(ls -t renders/*.mp4 | head -1)" ../out/village_test.mp4
+      - name: Check
+        run: |
+          python .claude/skills/still-to-film/scripts/flash_check.py out/village_test.mp4 | tee out/flash_check.txt || true
+          ffprobe -v error -show_entries stream=width,height,r_frame_rate:format=duration,size out/village_test.mp4 | tee out/info.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: village-test, path: out/, retention-days: 14 }
+      - name: Save preview copy
+        run: |
+          cp -r out /tmp/p && cd /tmp/p
+          git init -q -b previews-village-cam
+          git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
+          git add . && git commit -q -m "Village test preview (${GITHUB_SHA::7})"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" previews-village-cam
