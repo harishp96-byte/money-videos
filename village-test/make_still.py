@@ -108,10 +108,10 @@ def palm(x, y, ht, dep, lean):
             ctx.curve_to(ex - (ex - tx) * .25, ey - ht * .01, mx, my + ht * .09, tx, ty)
             ctx.set_source_rgba(*col); ctx.fill()
 
-palm(150, 1130, 470, .24, 40); palm(930, 1110, 420, .22, -50)
+palm(150, 1130, 470, .08, 40); palm(930, 1110, 420, .08, -50)
 hut(590, 1130, 150, .26, "c9a27a"); hut(300, 1150, 175, .28, "d6b48c")
 hut(690, 1320, 300, .46, "e0bd92"); hut(40, 1420, 330, .52, "d2a67c")
-palm(1010, 1420, 760, .5, -90)
+palm(1010, 1420, 760, .12, -90)
 
 # pond
 water, wc = surf()

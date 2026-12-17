@@ -32,7 +32,7 @@ const sprites = [];
 [[840, 1015, 0.46], [205, 1085, 0.52]].forEach(([x, y, d], h) => {
   for (let i = 0; i < 6; i++) sprites.push({ img: 'puff', at: (u, t) => {
     const a = (t * 0.22 + i / 6 + h * 0.4) % 1;
-    return { x: (x + 70 * a + 14 * Math.sin(a * 7 + i)) / 1080, y: (y - 210 * a) / 1920, d, size: 0.035 + 0.075 * a, rot: 0, alpha: 0.75 * Math.sin(Math.PI * a) };
+    return { x: (x + 45 * a + 9 * Math.sin(a * 7 + i)) / 1080, y: (y + 12 - 120 * a) / 1920, d, size: 0.035 + 0.075 * a, rot: 0, alpha: 0.95 * Math.min(1, a * 9) * (1 - a) };
   } });
 });
 // three birds going home
@@ -49,7 +49,7 @@ Promise.all(Array.from(document.images).map(i => i.decode().catch(() => null))).
     t0: 0, dur: 5, sub: 4, shutter: 1 / 60, dref: 0.45, timeline: tl, sprites,
     // one main move: slow push along the path, settling on the mother and child
     cam: u => { const e = u * u * (3 - 2 * u);
-      return { vx: 0.5 + 0.012 * e, vy: 0.52 + 0.045 * e, lz: 0.02 + 0.17 * e, roll: 0, px: 0.014 * e, py: 0, pz: 0.14 * e }; }
+      return { vx: 0.5 + 0.012 * e, vy: 0.52 + 0.045 * e, lz: 0.02 + 0.17 * e, roll: 0, px: 0.008 * e, py: 0, pz: 0.10 * e }; }
   });
   tl.seek(0);
 });
