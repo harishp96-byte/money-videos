@@ -1,0 +1,2 @@
+150 frames @ 30.00 fps, mean luma 121.8, max 123.9
+no flashes found
