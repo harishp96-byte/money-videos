@@ -11,3 +11,4 @@
 - Heavy rendering still runs on GitHub Actions only.
 - hyperframes-hyperframes sends a usage note and reads a sign-in file. Run `npx hyperframes telemetry disable` and say no to it.
 - ghost-editor's `zernio` skill posts to social media. Never post without the owner's yes.
+- Village videos: start with `.claude/skills/village-camera` (camera moves, stills to film).
