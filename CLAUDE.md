@@ -12,3 +12,4 @@
 - hyperframes-hyperframes sends a usage note and reads a sign-in file. Run `npx hyperframes telemetry disable` and say no to it.
 - ghost-editor's `zernio` skill posts to social media. Never post without the owner's yes.
 - Village videos: start with `.claude/skills/village-camera` (camera moves, stills to film).
+- Voice cloning (18 Dec 2026): `.claude/skills/voxcpm-voice-cloning` (VoxCPM2, Apache-2.0). Needs a GPU, so use Colab. Hindi yes, Tamil no. Pin torch 2.8. Real audio test still pending.
